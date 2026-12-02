@@ -1,0 +1,11 @@
+[pre_model_sync]
+# Patches added in this section will be executed before doctypes are migrated
+# Read docs to understand patches: https://frappeframework.com/docs/v14/user/en/database-migrations
+
+[post_model_sync]
+# Patches added in this section will be executed after doctypes are migrated
+pathology_lab.patches.v1_0.remove_home_collection
+pathology_lab.patches.v1_0.lab_orders_skip_delivery
+pathology_lab.patches.v1_0.booking_status_cleanup
+pathology_lab.patches.v1_0.lab_test_to_observation_template
+pathology_lab.patches.v1_0.split_thyroid_profile

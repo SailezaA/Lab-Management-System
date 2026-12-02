@@ -1,0 +1,4 @@
+Figtree (c) 2022 The Figtree Project Authors, https://github.com/erikdkennedy/figtree
+Bricolage Grotesque (c) 2022 The Bricolage Grotesque Project Authors, https://github.com/ateliertriay/bricolage
+Both are licensed under the SIL Open Font License, Version 1.1: https://openfontlicense.org
+Embedded in the "Lab Report" PDF so it matches the website.

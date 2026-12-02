@@ -1,0 +1,228 @@
+{%- set r = pathology_lab_report(doc.name) -%}
+<style>
+{{ r.fonts_css }}
+/* Website palette (frontend/src/styles.css). The PDF renderer (wkhtmltopdf) has no CSS variables or flexbox, so values are inline and layout uses tables. */
+/* Page margins: Frappe hands margin-* on .print-format to wkhtmltopdf; the @media rule keeps them off the page itself. */
+.print-format { padding: 0 !important; font-size: 11px; margin-top: 14mm; margin-bottom: 18mm; margin-left: 13mm; margin-right: 13mm; }
+@media print { .print-format { margin: 0 !important; } }
+.print-format .lr, .print-format .lr td, .print-format .lr th, .lr-footer {
+	font-family: 'Figtree', 'Helvetica Neue', Arial, sans-serif;
+	color: #4a3b32;
+}
+.print-format .lr table { width: 100%; border-collapse: collapse; margin: 0; }
+.print-format .lr td, .print-format .lr th { vertical-align: top; line-height: 1.35; }
+
+.lr-bar { height: 5px; background: #c8481a; border-radius: 3px; margin-bottom: 12px; }
+/* header */
+.print-format .lr-head td { padding: 0 !important; vertical-align: middle; }
+.print-format .lr-brand table { width: auto; }
+.print-format .lr-brand td { padding-right: 10px !important; vertical-align: middle; }
+.print-format .lr-logo { width: 42px !important; height: 42px; display: block; }
+.lr-lab { font-family: 'Bricolage Grotesque', 'Figtree', sans-serif; font-weight: 700; font-size: 20px; color: #2b1f19; letter-spacing: -0.3px; line-height: 1.1; }
+.lr-tag { font-size: 10px; color: #8a7668; text-transform: uppercase; letter-spacing: 1.2px; margin-top: 2px; }
+.lr-contact { text-align: right; font-size: 10px; color: #6e5e54; line-height: 1.6; width: 45%; }
+
+/* title */
+.lr-title { margin: 12px 0 8px; border-top: 1px solid #eee3d9; }
+.print-format .lr-title td { padding-top: 10px !important; vertical-align: middle; }
+.lr-h1 { font-family: 'Bricolage Grotesque', 'Figtree', sans-serif; font-weight: 700; font-size: 18px; color: #2b1f19; letter-spacing: -0.3px; }
+.lr-packages { margin-top: 5px; }
+.lr-chip { display: inline-block; background: #fdebdd; color: #9a3a12; border-radius: 999px; padding: 2px 9px; font-size: 10px; font-weight: 600; margin-right: 4px; }
+.lr-status { text-align: right; }
+.lr-pill { display: inline-block; border-radius: 999px; padding: 3px 10px; font-size: 10px; font-weight: 600; }
+.lr-pill-ok { background: #e4f3e8; color: #1e6b3a; }
+.lr-pill-warn { background: #fff1d1; color: #7a4f00; }
+.lr-mono, .lr-mono-v { font-family: Menlo, 'SF Mono', Consolas, monospace; font-size: 10px; }
+.lr-mono { color: #8a7668; margin-top: 4px; }
+
+/* patient card */
+.lr-patient { background: #fff7f1; border: 1px solid #f2e1d3; border-radius: 10px; margin-bottom: 12px; }
+.print-format .lr-patient td { padding: 3px 12px !important; font-size: 11px; }
+.print-format .lr-patient tr:first-child td { padding-top: 9px !important; }
+.print-format .lr-patient tr:last-child td { padding-bottom: 9px !important; }
+.lr-k { color: #8a7668; width: 16%; white-space: nowrap; }
+.lr-v { color: #2b1f19; width: 34%; }
+.lr-strong { font-weight: 600; font-size: 13px; }
+
+/* results */
+.lr-results thead { display: table-header-group; }
+.lr-results tr { page-break-inside: avoid; }
+.print-format .lr-results th {
+	text-align: left; font-size: 9px; font-weight: 600; text-transform: uppercase; letter-spacing: 1px;
+	color: #6e5e54; padding: 5px 6px !important; border-bottom: 2px solid #c8481a;
+}
+.c-name { width: 40%; }
+.c-result { width: 18%; }
+.c-unit { width: 14%; }
+.c-ref { width: 28%; }
+.print-format .lr-dept td {
+	padding: 10px 6px 3px !important; font-size: 9.5px; font-weight: 600; text-transform: uppercase; letter-spacing: 1.2px;
+	color: #c8481a; border-bottom: 1px solid #eee3d9;
+}
+.print-format .lr-panel td { padding: 6px 6px 2px !important; font-weight: 600; color: #2b1f19; font-size: 11.5px; }
+.print-format .lr-row td { padding: 4px 6px !important; border-bottom: 1px solid #f3ebe4; font-size: 11px; }
+.lr-row .c-name { color: #2b1f19; }
+.is-component .c-name { border-left: 2px solid #f7b48e; }
+.lr-row .c-unit, .lr-row .c-ref { color: #6e5e54; }
+.lr-result { font-weight: 600; color: #2b1f19; font-size: 12px; }
+.is-flagged .lr-result { color: #b42318; }
+.lr-flag {
+	display: inline-block; background: #fdecea; color: #b42318; border-radius: 4px;
+	font-size: 9px; font-weight: 600; padding: 0 4px; line-height: 14px;
+}
+.lr-method { color: #8a7668; font-size: 9.5px; font-weight: 400; }
+.print-format .lr-note td { padding: 0 6px 6px !important; color: #6e5e54; font-size: 10px; border-bottom: 1px solid #f3ebe4; }
+
+.lr-legend { margin-top: 8px; font-size: 9.5px; color: #8a7668; }
+.lr-end { text-align: center; margin: 14px 0 4px; font-size: 9.5px; color: #8a7668; text-transform: uppercase; letter-spacing: 2px; }
+.lr-empty { padding: 30px; text-align: center; color: #8a7668; }
+
+/* sign-off */
+.lr-sign { margin-top: 18px; page-break-inside: avoid; }
+.lr-disclaimer { font-size: 9.5px; color: #8a7668; line-height: 1.6; padding-right: 30px; }
+.lr-signatory { width: 30%; text-align: center; font-size: 10px; color: #6e5e54; vertical-align: bottom !important; }
+.lr-sign-line { border-top: 1px solid #cdb9a9; margin: 26px 10px 5px; }
+
+.lr-footer { font-size: 8.5px; color: #8a7668; margin: 0; padding: 5px 2px 0; border-top: 1px solid #eee3d9; }
+</style>
+<div class="lr">
+	<div class="lr-bar"></div>
+
+	<table class="lr-head">
+		<tr>
+			<td class="lr-brand">
+				<table><tr>
+					<td><img class="lr-logo" src="{{ r.lab.logo }}" alt=""></td>
+					<td>
+						<div class="lr-lab">{{ r.lab.name }}</div>
+						<div class="lr-tag">{{ r.lab.tagline }}</div>
+					</td>
+				</tr></table>
+			</td>
+			<td class="lr-contact">
+				{%- if r.lab.address %}<div>{{ r.lab.address }}</div>{% endif -%}
+				{%- if r.lab.phone or r.lab.email %}<div>{{ [r.lab.phone, r.lab.email]|select|join("  ·  ") }}</div>{% endif -%}
+			</td>
+		</tr>
+	</table>
+
+	<table class="lr-title">
+		<tr>
+			<td>
+				<div class="lr-h1">{{ _("Laboratory Report") }}</div>
+				{%- if r.packages %}
+				<div class="lr-packages">{% for p in r.packages %}<span class="lr-chip">{{ p }}</span>{% endfor %}</div>
+				{%- endif %}
+			</td>
+			<td class="lr-status">
+				{%- if r.approved %}
+				<span class="lr-pill lr-pill-ok">{{ _("Final report") }}</span>
+				{%- else %}
+				<span class="lr-pill lr-pill-warn">{{ _("Provisional") }}</span>
+				{%- endif %}
+				<div class="lr-mono">{{ r.report_id }}</div>
+			</td>
+		</tr>
+	</table>
+
+	<table class="lr-patient">
+		<tr>
+			<td class="lr-k">{{ _("Patient") }}</td>
+			<td class="lr-v lr-strong">{{ r.patient.name }}</td>
+			<td class="lr-k">{{ _("Booking ID") }}</td>
+			<td class="lr-v lr-mono-v">{{ r.patient.booking or "—" }}</td>
+		</tr>
+		<tr>
+			<td class="lr-k">{{ _("Age / Gender") }}</td>
+			<td class="lr-v">{{ [r.patient.age, r.patient.gender]|select|join(" / ") or "—" }}</td>
+			<td class="lr-k">{{ _("Referred by") }}</td>
+			<td class="lr-v">{{ r.referred_by }}</td>
+		</tr>
+		<tr>
+			<td class="lr-k">{{ _("Mobile") }}</td>
+			<td class="lr-v">{{ r.patient.mobile or "—" }}</td>
+			<td class="lr-k">{{ _("Collected") }}</td>
+			<td class="lr-v">{{ r.collected_on or "—" }}</td>
+		</tr>
+		<tr>
+			<td class="lr-k">{{ _("Patient ID") }}</td>
+			<td class="lr-v lr-mono-v">{{ r.patient.id }}</td>
+			<td class="lr-k">{{ _("Reported") }}</td>
+			<td class="lr-v">{{ r.reported_on }}</td>
+		</tr>
+	</table>
+
+	{%- if r.sections %}
+	<table class="lr-results">
+		<thead>
+			<tr>
+				<th class="c-name">{{ _("Investigation") }}</th>
+				<th class="c-result">{{ _("Result") }}</th>
+				<th class="c-unit">{{ _("Unit") }}</th>
+				<th class="c-ref">{{ _("Reference interval") }}</th>
+			</tr>
+		</thead>
+		{%- for s in r.sections %}
+		<tbody class="lr-section">
+			<tr class="lr-dept"><td colspan="4">{{ s.title }}</td></tr>
+			{%- for it in s["items"] %}
+			{%- if it.kind == "panel" %}
+			<tr class="lr-panel">
+				<td colspan="4" style="padding-left: {{ 6 + it.level * 18 }}px !important">
+					{{ it.name }}{% if it.method %} <span class="lr-method">· {{ it.method }}</span>{% endif %}
+				</td>
+			</tr>
+			{%- else %}
+			<tr class="lr-row{% if it.flag %} is-flagged{% endif %}{% if it.level %} is-component{% endif %}">
+				<td class="c-name" style="padding-left: {{ 6 + it.level * 18 }}px !important">
+					{{ it.name }}
+					{%- if it.method %}<div class="lr-method">{{ it.method }}</div>{% endif %}
+				</td>
+				<td class="c-result">
+					<span class="lr-result">{{ it.result }}</span>
+					{%- if it.flag %} <span class="lr-flag">{{ it.flag }}</span>{% endif %}
+				</td>
+				<td class="c-unit">{{ it.unit }}</td>
+				<td class="c-ref">{{ it.reference }}</td>
+			</tr>
+			{%- for n in it.notes %}
+			<tr class="lr-note"><td colspan="4" style="padding-left: {{ 6 + it.level * 18 }}px !important">{{ n }}</td></tr>
+			{%- endfor %}
+			{%- endif %}
+			{%- endfor %}
+		</tbody>
+		{%- endfor %}
+	</table>
+
+	<div class="lr-legend">
+		<span class="lr-flag">H</span> {{ _("above") }} &nbsp; <span class="lr-flag">L</span> {{ _("below the reference interval") }}
+	</div>
+	<div class="lr-end">{{ _("End of report") }}</div>
+	{%- else %}
+	<div class="lr-empty">{{ _("No approved results yet.") }}</div>
+	{%- endif %}
+
+	<table class="lr-sign">
+		<tr>
+			<td class="lr-disclaimer">
+				{{ _("Results relate only to the sample tested. Please have them interpreted by a qualified doctor alongside your clinical history.") }}
+				<br>{{ _("This report was approved electronically and is valid without a signature.") }}
+			</td>
+			<td class="lr-signatory">
+				<div class="lr-sign-line"></div>
+				{{ _("Authorised signatory") }}
+			</td>
+		</tr>
+	</table>
+</div>
+
+{%- if print_settings.repeat_header_footer %}
+<div id="footer-html" class="visible-pdf">
+	{#- Frappe's footer page pads its body 15mm on top (meant for letter-head footers); start the footer near the top of the bottom margin instead. #}
+	<style>body { padding: 5mm 0 0 !important; }</style>
+	<p class="lr-footer">
+		{{ r.lab.name }} · {{ r.patient.name }} · {{ r.patient.booking or r.report_id }}
+		<span style="float: right">{{ _("Page {0} of {1}").format('<span class="page"></span>', '<span class="topage"></span>') }}</span>
+	</p>
+</div>
+{%- endif %}

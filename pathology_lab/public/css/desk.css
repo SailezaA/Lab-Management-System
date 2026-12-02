@@ -1,0 +1,177 @@
+/* ==========================================================================
+   Pathology Lab theme for Frappe Desk (and the ERP login page).
+   Matches the public website: terracotta accent, warm cream surfaces,
+   Figtree text and Bricolage Grotesque headings, soft rounded glass.
+   Loaded by hooks.py (app_include_css / web_include_css). Light theme only:
+   anyone who picks Frappe's dark theme keeps it.
+   ========================================================================== */
+@import url("https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Figtree:wght@400;500;600;700&display=swap");
+
+:root:not([data-theme="dark"]),
+[data-theme="light"] {
+	/* brand */
+	--pl-accent: #c8481a;
+	--pl-accent-dark: #a93b13;
+	--pl-accent-soft: #fdebdd;
+	--pl-accent-ink: #9a3a12;
+	--pl-cream: #fbf6f1;
+	--pl-chip: #f6ece3;
+	--pl-ink: #2b1f19;
+	--pl-line: rgba(120, 72, 40, 0.14);
+
+	--primary: var(--pl-accent);
+	--primary-color: var(--pl-accent);
+	--brand-color: var(--pl-accent);
+	--btn-primary: var(--pl-accent);
+	--border-primary: var(--pl-accent);
+	--checkbox-color: var(--pl-accent);
+	--checkbox-focus-shadow: 0 0 0 2px rgba(200, 72, 26, 0.22);
+	--highlight-shadow: 0 0 0 3px rgba(200, 72, 26, 0.18);
+
+	/* text */
+	--heading-color: var(--pl-ink);
+	--text-color: #3b2c23;
+	--text-muted: #6e5e54;
+	--text-light: #8a7668;
+
+	/* surfaces */
+	--bg-color: var(--pl-cream);
+	--navbar-bg: rgba(255, 255, 255, 0.78);
+	--subtle-accent: #fdf8f3;
+	--subtle-fg: var(--pl-chip);
+	--fg-hover-color: var(--pl-chip);
+	--control-bg: var(--pl-chip);
+	--control-bg-on-gray: #efe0d3;
+	--btn-default-bg: var(--pl-chip);
+	--btn-default-hover-bg: #efe0d3;
+	--sidebar-select-color: var(--pl-accent-soft);
+	--awesomplete-hover-bg: var(--pl-accent-soft);
+	--highlight-color: #fdf8f3;
+	--border-color: var(--pl-line);
+	--table-border-color: var(--pl-line);
+	--dark-border-color: rgba(120, 72, 40, 0.22);
+
+	--font-stack: "Figtree", "InterVariable", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+	--border-radius: 10px;
+	--border-radius-md: 12px;
+	--border-radius-lg: 16px;
+}
+
+/* ---------- light theme rules ---------- */
+html:not([data-theme="dark"]) {
+	/* Same warm wash as the website, behind everything. */
+	& body {
+		background:
+			radial-gradient(38% 34% at 6% 10%, rgba(240, 122, 62, 0.1) 0%, transparent 70%),
+			radial-gradient(34% 30% at 94% 6%, rgba(247, 180, 142, 0.18) 0%, transparent 70%),
+			var(--pl-cream) fixed;
+	}
+
+	/* Frosted navbar */
+	& .navbar {
+		background: var(--navbar-bg);
+		-webkit-backdrop-filter: blur(18px) saturate(160%);
+		backdrop-filter: blur(18px) saturate(160%);
+		border-bottom: 1px solid var(--pl-line);
+	}
+	/* Awesomebar (search) picks up the website's search look */
+	& .navbar .search-bar .form-control {
+		background: rgba(255, 255, 255, 0.85);
+		border: 1.5px solid rgba(200, 72, 26, 0.35);
+		border-radius: 999px;
+	}
+	& .navbar .search-bar .form-control:focus {
+		border-color: var(--pl-accent);
+		box-shadow: 0 0 0 3px rgba(200, 72, 26, 0.18);
+		background: #fff;
+	}
+	& .navbar .search-bar .search-icon { color: var(--pl-accent); }
+
+	/* Headings in the website's display face */
+	& .page-title .title-text,
+	& .widget-title,
+	& .head-title,
+	& .modal-title,
+	& .page-card-head h4 {
+		font-family: "Bricolage Grotesque", var(--font-stack);
+		letter-spacing: -0.01em;
+	}
+
+	/* Buttons */
+	& .btn-primary,
+	& .btn-primary:focus {
+		background: linear-gradient(135deg, #d4541f 0%, #b8400f 100%);
+		border-color: transparent;
+		color: #fff;
+	}
+	& .btn-primary:hover,
+	& .btn-primary:active {
+		background: var(--pl-accent-dark);
+		color: #fff;
+	}
+	& .btn-primary-light {
+		background: var(--pl-accent-soft);
+		color: var(--pl-accent-ink);
+	}
+
+	/* Links and active states */
+	& a:not(.btn):not(.dropdown-item):not(.nav-link):not(.item-anchor):not(.list-sidebar-button):hover { color: var(--pl-accent); }
+	& .standard-sidebar-item.selected,
+	& .sidebar-item-container .standard-sidebar-item.selected {
+		background: var(--pl-accent-soft);
+	}
+	& .standard-sidebar-item.selected .sidebar-item-label,
+	& .standard-sidebar-item.selected .sidebar-item-icon .icon { color: var(--pl-accent-ink); stroke: var(--pl-accent-ink); }
+	& .form-tabs-list .nav-link.active {
+		color: var(--pl-accent-ink);
+		border-bottom-color: var(--pl-accent);
+	}
+
+	/* Cards, forms, lists: white panels with a soft warm edge */
+	& .layout-main-section,
+	& .widget,
+	& .frappe-card,
+	& .form-page,
+	& .page-card {
+		border-color: var(--pl-line);
+	}
+	& .widget,
+	& .frappe-card,
+	& .page-card {
+		border-radius: 16px;
+		box-shadow: 0 1px 2px rgba(60, 30, 10, 0.04), 0 6px 18px -10px rgba(110, 55, 20, 0.16);
+	}
+
+	/* Inputs */
+	& .form-control:focus,
+	& .frappe-control input:focus {
+		box-shadow: 0 0 0 3px rgba(200, 72, 26, 0.16);
+	}
+
+	/* Modals and toasts */
+	& .modal-content {
+		border-radius: 20px;
+		border: 1px solid rgba(255, 255, 255, 0.8);
+		box-shadow: 0 30px 70px -20px rgba(60, 30, 10, 0.3);
+	}
+	& .modal-backdrop.show { opacity: 0.38; background: #2b1f19; }
+
+	/* Indicator pill for the website's booking statuses */
+	& .indicator-pill.orange,
+	& .indicator.orange::before { --indicator-dot-color: var(--pl-accent); }
+
+	/* Login page (web): same card and button feel as the staff sign-in */
+	& .for-login .page-card,
+	& .for-forgot .page-card {
+		border-radius: 26px;
+		border: 1px solid rgba(255, 255, 255, 0.8);
+		background: rgba(255, 255, 255, 0.86);
+		-webkit-backdrop-filter: blur(18px);
+		backdrop-filter: blur(18px);
+	}
+	& .for-login .btn-login,
+	& .for-forgot .btn-forgot { border-radius: 999px; }
+}
+
+/* Scrollbars in warm tones */
+html:not([data-theme="dark"]) ::-webkit-scrollbar-thumb { background: #e2cdbd; }
